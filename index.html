@@ -2,60 +2,49 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Expense Tracker</title>
-    <link rel="stylesheet" href="script.css">
-   
+    <title>Budget Tracker</title>
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
 <div class="container">
-    <h1>Expense Tracker</h1>
+    <h1>💰 Budget Tracker</h1>
 
-    <form id="expense-form">
-        <input type="text" id="expense-name" placeholder="Expense Name" required>
-        <input type="number" id="expense-amount" placeholder="Amount" required>
-        <select id="expense-category" required>
-            <option value="" disabled selected>Select Category</option>
-            <option value="Food">Food</option>
-            <option value="Transport">Transport</option>
-            <option value="Entertainment">Entertainment</option>
-            <option value="Other">Other</option>
+    <!-- Add Transaction -->
+    <form id="transaction-form">
+        <input type="text" id="description" placeholder="Description" required>
+        <input type="number" id="amount" placeholder="Amount" required>
+        <select id="type">
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
         </select>
-        <input type="date" id="expense-date" required>
-        <button type="submit">Add Expense</button>
+        <button type="submit">Add</button>
     </form>
 
+    <!-- Filter -->
     <div class="filter">
-        <label>Filter by Category:</label>
-        <select id="filter-category">
-            <option value="All">All</option>
-            <option value="Food">Food</option>
-            <option value="Transport">Transport</option>
-            <option value="Entertainment">Entertainment</option>
-            <option value="Other">Other</option>
+        <select id="filter">
+            <option value="all">All</option>
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
         </select>
     </div>
 
-    <div class="expense-table">
-        <table>
-            <thead>
-                <tr>
-                    <th>Expense Name</th>
-                    <th>Amount</th>
-                    <th>Category</th>
-                    <th>Date</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody id="expense-list"></tbody>
-        </table>
-
-        <div class="total-amount">
-            <strong>Total: ₹<span id="total-amount">0</span></strong>
-        </div>
+    <!-- Totals -->
+    <div class="totals">
+        <p>Total Income: <span id="total-income">0</span></p>
+        <p>Total Expense: <span id="total-expense">0</span></p>
+        <p>Balance: <span id="balance">0</span></p>
     </div>
+
+    <!-- Transaction List -->
+    <ul id="transaction-list"></ul>
+
+    <!-- Chart -->
+    <canvas id="chart"></canvas>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

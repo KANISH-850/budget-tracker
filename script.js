@@ -1,66 +1,94 @@
-const form = document.getElementById("expense-form");
-const expenseList = document.getElementById("expense-list");
-const totalAmountEl = document.getElementById("total-amount");
-const filterCategory = document.getElementById("filter-category");
+const form = document.getElementById("transaction-form");
+const list = document.getElementById("transaction-list");
+const filter = document.getElementById("filter");
 
-let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+const incomeEl = document.getElementById("total-income");
+const expenseEl = document.getElementById("total-expense");
+const balanceEl = document.getElementById("balance");
 
-form.addEventListener("submit", function (e) {
+let transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+
+let chart;
+
+function saveToLocalStorage() {
+    localStorage.setItem("transactions", JSON.stringify(transactions));
+}
+
+function renderTransactions(filterType = "all") {
+    list.innerHTML = "";
+
+    transactions
+        .filter(t => filterType === "all" || t.type === filterType)
+        .forEach((t, index) => {
+            const li = document.createElement("li");
+            li.classList.add("transaction", t.type);
+            li.innerHTML = `
+                ${t.description} - ₹${t.amount}
+                <button class="delete-btn" onclick="deleteTransaction(${index})">X</button>
+            `;
+            list.appendChild(li);
+        });
+
+    updateTotals();
+    updateChart();
+}
+
+function updateTotals() {
+    const income = transactions
+        .filter(t => t.type === "income")
+        .reduce((a, b) => a + b.amount, 0);
+
+    const expense = transactions
+        .filter(t => t.type === "expense")
+        .reduce((a, b) => a + b.amount, 0);
+
+    incomeEl.textContent = income;
+    expenseEl.textContent = expense;
+    balanceEl.textContent = income - expense;
+}
+
+function deleteTransaction(index) {
+    transactions.splice(index, 1);
+    saveToLocalStorage();
+    renderTransactions(filter.value);
+}
+
+form.addEventListener("submit", e => {
     e.preventDefault();
 
-    const name = document.getElementById("expense-name").value;
-    const amount = Number(document.getElementById("expense-amount").value);
-    const category = document.getElementById("expense-category").value;
-    const date = document.getElementById("expense-date").value;
+    const description = document.getElementById("description").value;
+    const amount = Number(document.getElementById("amount").value);
+    const type = document.getElementById("type").value;
 
-    const expense = {
-        id: Date.now(),
-        name,
-        amount,
-        category,
-        date
-    };
-
-    expenses.push(expense);
-    saveAndRender();
+    transactions.push({ description, amount, type });
+    saveToLocalStorage();
+    renderTransactions(filter.value);
     form.reset();
 });
 
-function deleteExpense(id) {
-    expenses = expenses.filter(exp => exp.id !== id);
-    saveAndRender();
+filter.addEventListener("change", () => {
+    renderTransactions(filter.value);
+});
+
+function updateChart() {
+    const income = transactions.filter(t => t.type === "income")
+        .reduce((a, b) => a + b.amount, 0);
+    const expense = transactions.filter(t => t.type === "expense")
+        .reduce((a, b) => a + b.amount, 0);
+
+    if (chart) chart.destroy();
+
+    const ctx = document.getElementById("chart").getContext("2d");
+    chart = new Chart(ctx, {
+        type: "pie",
+        data: {
+            labels: ["Income", "Expense"],
+            datasets: [{
+                data: [income, expense],
+                backgroundColor: ["green", "red"]
+            }]
+        }
+    });
 }
 
-function renderExpenses() {
-    expenseList.innerHTML = "";
-    let total = 0;
-
-    const filter = filterCategory.value;
-
-    expenses
-        .filter(exp => filter === "All" || exp.category === filter)
-        .forEach(exp => {
-            total += exp.amount;
-
-            const tr = document.createElement("tr");
-            tr.innerHTML = `
-                <td>${exp.name}</td>
-                <td>₹${exp.amount}</td>
-                <td>${exp.category}</td>
-                <td>${exp.date}</td>
-                <td><span class="delete-btn" onclick="deleteExpense(${exp.id})">❌</span></td>
-            `;
-            expenseList.appendChild(tr);
-        });
-
-    totalAmountEl.textContent = total;
-}
-
-function saveAndRender() {
-    localStorage.setItem("expenses", JSON.stringify(expenses));
-    renderExpenses();
-}
-
-filterCategory.addEventListener("change", renderExpenses);
-
-renderExpenses();
+renderTransactions();
