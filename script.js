@@ -5,7 +5,6 @@ const filterCategory = document.getElementById("filter-category");
 
 let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
 
-/* Add Expense */
 form.addEventListener("submit", function (e) {
     e.preventDefault();
 
@@ -27,13 +26,11 @@ form.addEventListener("submit", function (e) {
     form.reset();
 });
 
-/* Delete Expense */
 function deleteExpense(id) {
     expenses = expenses.filter(exp => exp.id !== id);
     saveAndRender();
 }
 
-/* Render Expenses */
 function renderExpenses() {
     expenseList.innerHTML = "";
     let total = 0;
@@ -59,14 +56,11 @@ function renderExpenses() {
     totalAmountEl.textContent = total;
 }
 
-/* Save to localStorage */
 function saveAndRender() {
     localStorage.setItem("expenses", JSON.stringify(expenses));
     renderExpenses();
 }
 
-/* Filter change */
 filterCategory.addEventListener("change", renderExpenses);
 
-/* Initial render */
 renderExpenses();
